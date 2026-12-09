@@ -1,6 +1,6 @@
 # Magic Middle user guide
 
-This guide describes version 2.7.6. Some features depend on your mouse model and macOS version; see the compatibility notes in the README.
+This guide describes version 2.7.7. Some features depend on your mouse model and macOS version; see the compatibility notes in the README.
 
 ## 1. Install and allow access
 
@@ -91,6 +91,10 @@ If both icons are hidden, open Magic Middle from Applications to return to setti
 The menu includes battery/status, Enabled, Settings, and Quit. Enabled pauses/resumes event conversion and raw speed boost; it is not a command to restore every previously written system pointer property. Use Revert for restoration.
 
 Battery information refreshes about every 30 seconds. It can be unavailable when the mouse is disconnected, the property is missing, or more than one matching battery reading exists.
+
+## Double-click stability
+
+Version 2.7.7 avoids amplifying small movements around clicks. Deliberate movement restores boost, while normal system motion continues throughout. If folders still fail to open, compare Keyboard + click with boost 1, then your preferred boost, and report the difference. The user confirmed double-click recovery on their setup.
 
 ## 5. Troubleshooting
 

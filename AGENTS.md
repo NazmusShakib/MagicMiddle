@@ -2,7 +2,7 @@
 
 ## Scope and current baseline
 
-This is Magic Middle 2.7.6, a native Swift/AppKit macOS app. Read README.md, docs/USER_GUIDE.md, and docs/DEVELOPMENT.md before editing. The user reported working speed boost and centre click after refreshing permissions, but centre click still misses intermittently. Do not describe that issue as fixed without physical testing.
+This is Magic Middle 2.7.7, a native Swift/AppKit macOS app. Read README.md, docs/USER_GUIDE.md, and docs/DEVELOPMENT.md before editing. The user reported working speed boost and centre click after refreshing permissions, but centre click still misses intermittently. Do not describe that issue as fixed without physical testing.
 
 ## Preserve user expectations
 
@@ -42,3 +42,7 @@ For changes to input logic, add meaningful focused checks for parsing, signed va
 Update MARKETING_VERSION and CURRENT_PROJECT_VERSION together for a release. Update README, user guide and CHANGELOG when behaviour changes. Keep the last known working release available. Ad-hoc signing may invalidate permissions; provide exact-app repair instructions without claiming stable trust across rebuilds. Do not replace a user's running installation or publish a GitHub release unless authorised.
 
 This repository has no chosen license. Do not invent an author, license, Apple endorsement, notarization status, compatibility claim, or test result.
+
+## Click stability
+
+Preserve ClickMotionGuard and queued-motion generation checks. It protects clicks for the system double-click interval, releasing added boost after deliberate movement reaches 12 input units. Raw and event-based paths maintain separate guards. Do not suppress original OS movement or alter the speed curve to address click jitter. Run `./scripts/test-click-guard.sh` for focused checks against the actual source struct. User confirmed double-click recovery in 2.7.7; this does not establish a fix for the separately reported centre-touch misses.

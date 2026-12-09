@@ -2,7 +2,7 @@
 
 A native macOS utility that adds middle click and pointer controls for Apple Magic Mouse.
 
-**Current version: 2.7.6.** Built with Swift and AppKit. The current build targets Apple silicon and macOS 13 or later. That deployment target is not a claim that every macOS release or Magic Mouse model has been tested.
+**Current version: 2.7.7.** Built with Swift and AppKit. The current build targets Apple silicon and macOS 13 or later. That deployment target is not a claim that every macOS release or Magic Mouse model has been tested.
 
 ## Features
 
@@ -31,6 +31,10 @@ Read the [complete user guide](docs/USER_GUIDE.md) for permission repair, contro
 - Pointer speed code excludes identified trackpads and rejects unknown event sources. This is not a blanket guarantee that every app feature is scoped to the Magic Mouse: modifier-click conversion, for example, currently applies to incoming left-click events without device filtering.
 - Acceleration controls depend on properties exposed by macOS. A successful property read-back does not prove a physical change in cursor behaviour.
 - Locally built apps are ad-hoc signed, not Developer ID signed or notarized. Updating can invalidate macOS permissions. Do not disable system security protections to install this app.
+
+## Double-click fix in 2.7.7
+
+Added speed boost is temporarily suppressed for small movements around left clicks, and queued pre-click boost is discarded. Deliberate movement resumes boost. The user confirmed the double-click problem was resolved on their setup; broader hardware testing remains needed. The speed scale is unchanged.
 
 ## Speed scale
 

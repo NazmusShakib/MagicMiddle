@@ -256,8 +256,34 @@ final class PointerSettings: NSObject {
 
 // Software speed never guesses a device from recent activity: each event needs
 // a nonzero HID sender ID whose registry ancestry identifies it as a mouse.
+// Suppress added motion around clicks, not the underlying system movement.
+// Main-run-loop only. Deliberate movement releases protection for dragging.
+struct ClickMotionGuard {
+    private var deadline: TimeInterval = 0
+    private var displacement = CGPoint.zero
+    private(set) var generation: UInt64 = 0
+    mutating func clicked(now: TimeInterval, interval: TimeInterval) {
+        deadline = now + interval
+        displacement = .zero
+        generation &+= 1
+    }
+    mutating func permits(_ delta: CGPoint, now: TimeInterval) -> Bool {
+        guard now < deadline else { return true }
+        displacement.x += delta.x
+        displacement.y += delta.y
+        guard hypot(displacement.x, displacement.y) >= 12 else { return false }
+        deadline = 0
+        return true
+    }
+}
+
 final class MouseSpeed {
     static let shared = MouseSpeed()
+    private var clickGuard = ClickMotionGuard()
+    func noteClick() {
+        clickGuard.clicked(now: ProcessInfo.processInfo.systemUptime, interval: NSEvent.doubleClickInterval)
+        previous = nil
+    }
     var multiplier: Double {
         get { let n = UserDefaults.standard.object(forKey: "mouseSoftwareMultiplier") as? Double ?? 1; return n.isFinite ? max(1,min(10,n)) : 1 }
         set { UserDefaults.standard.set(max(1,min(10,newValue)),forKey:"mouseSoftwareMultiplier"); previous = nil }
@@ -328,6 +354,11 @@ final class MouseSpeed {
         }
         let now=event.timestamp
         let input=event.location
+        let delta = CGPoint(x: CGFloat(event.getIntegerValueField(.mouseEventDeltaX)), y: CGFloat(event.getIntegerValueField(.mouseEventDeltaY)))
+        guard clickGuard.permits(delta, now: ProcessInfo.processInfo.systemUptime) else {
+            previous = nil
+            return
+        }
         defer {lastTime=now;previousSender=id}
         guard let prior=previous,previousSender==id,now>=lastTime,now-lastTime<250_000_000 else {previous=input;status="Mouse identified. Move to apply speed boost.";return}
         // Ignore cursor teleports (e.g. another app repositioning the pointer).
@@ -342,6 +373,10 @@ final class MouseSpeed {
 
 final class RawMagicMouse {
     static let shared = RawMagicMouse()
+    private var clickGuard = ClickMotionGuard()
+    func noteClick() {
+        clickGuard.clicked(now: ProcessInfo.processInfo.systemUptime, interval: NSEvent.doubleClickInterval)
+    }
     private let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
     private var devices: [IOHIDDevice] = []
     private var buffers: [UnsafeMutablePointer<UInt8>] = []
@@ -405,8 +440,13 @@ final class RawMagicMouse {
         guard enabled,gain>1,AXIsProcessTrusted() else {return}
         // Add motion sourced only from the physical Magic Mouse report. No
         // trackpad event, timestamp guess, or unidentified cursor event is used.
+        let generation = clickGuard.generation
         DispatchQueue.main.async { [weak self] in
-            guard let self,self.enabled,MouseSpeed.shared.multiplier>1,let cursor=CGEvent(source:nil)?.location else {return}
+            guard let self,self.enabled,MouseSpeed.shared.multiplier>1 else {return}
+            // Discard queued pre-click motion rather than applying it after a click.
+            guard generation == self.clickGuard.generation,
+                  self.clickGuard.permits(delta, now: ProcessInfo.processInfo.systemUptime),
+                  let cursor=CGEvent(source:nil)?.location else {return}
             // Spread v2.7.4 levels 1...5 across UI levels 1...10.
             let legacyLevel = 1 + (MouseSpeed.shared.multiplier - 1) * (4.0 / 9.0)
             let factor = (legacyLevel - 1) * 4

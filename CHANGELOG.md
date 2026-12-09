@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7.7
+
+- Protect double-clicks from boosted micro-movement around left clicks.
+- Discard queued boost movement from before a click.
+- Resume boost for deliberate movement; preserve the v2.7.6 speed scale and trackpad exclusions.
+- Focused logic checks, Release build and signature verification passed. User confirmed double-click recovery on their setup.
+- Separate intermittent centre-touch detection remains a known limitation.
+
 ## 2.7.6
 
 - Map v2.7.4 raw Magic Mouse boost levels 1–5 across the full 1–10 control.

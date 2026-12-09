@@ -31,7 +31,7 @@ Preferences use UserDefaults under `local.magicmiddle.desktop.v2`. Important key
 
 ## Manual validation checklist
 
-Record hardware, OS, build identity, and pass/fail for each relevant item. There is no bundled automated test suite in this prepared source snapshot.
+Record hardware, OS, build identity, and pass/fail for each relevant item. Run `./scripts/test-click-guard.sh` for focused click-motion checks; it extracts the current struct from source before compiling the tests. These do not replace physical hardware checks.
 
 - Fresh install and replacement install from Applications; verify the running build's permissions.
 - Keyboard middle click for all presets; down, up, and drag; changing modes during a held gesture.
@@ -57,3 +57,7 @@ Record hardware, OS, build identity, and pass/fail for each relevant item. There
 ## Useful issue details
 
 Version, macOS version, exact mouse model, connection, status text, modifiers and mode, boost value, other input utilities, and whether failed centre clicks become left clicks. Prefer minimal diagnostics; avoid raw input logs or device identifiers unless necessary and knowingly shared.
+
+## 2.7.7 click-motion protection
+
+ClickMotionGuard is notified before click conversion on left down/up. It suppresses only added movement during the system double-click interval until net movement reaches 12 input units, then permits deliberate movement. Raw queued work records a generation; clicks invalidate old work. The generic mouse path resets its prior position when suppressed. Checks cover jitter, repeated clicks, expiry, deliberate movement and generation changes. Release build and signature passed; the user subsequently confirmed double-clicks working. Broad hardware and drag regression coverage is still needed.

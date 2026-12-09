@@ -204,6 +204,10 @@ final class Controller: NSObject, NSApplicationDelegate {
         if [.mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged].contains(type) {
             MouseSpeed.shared.process(event, enabled: enabled)
         }
+        if type == .leftMouseDown || type == .leftMouseUp {
+            MouseSpeed.shared.noteClick()
+            RawMagicMouse.shared.noteClick()
+        }
         if type == .leftMouseDown {
             gestureCentre = centreMode
             gestureModifier = flags[selected]
